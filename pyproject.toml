@@ -24,10 +24,9 @@ classifiers = [
 ]
 requires-python = ">=3.10"
 dependencies = [
-  # IMPORTANT: Always run `uv lock` or `uv lock --upgrade` to resolve dependencies
-  # and update the lockfile after editing anything below.
-  # WARNING: Ensure that you don't have a local `uv.toml` which overrides PyPI
-  # while generating the lockfile: https://github.com/astral-sh/uv/issues/15741
+  # IMPORTANT: Use a standard Python virtual environment and pip to manage
+  # dependencies. Run `python -m pip install -r requirements.txt` or the
+  # repository helper scripts under `scripts/` for a Windows-friendly setup.
   "accelerate==1.8.1",
   "cn2an==0.5.22",
   "cython==3.0.7",
@@ -63,18 +62,18 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# To install the WebUI support, use `uv sync --extra webui` (or `--all-extras`).
+# To install the WebUI support, install the `webui` extras with pip (see README).
 webui = [
   "gradio==5.44.1",
 ]
-# To install the DeepSpeed support, use `uv sync --extra deepspeed` (or `--all-extras`).
+# To install the DeepSpeed support, install the `deepspeed` extras with pip.
 deepspeed = [
   "deepspeed==0.17.1",
 ]
 
 [project.urls]
-Homepage = "https://github.com/index-tts/index-tts"
-Repository = "https://github.com/index-tts/index-tts.git"
+Homepage = "https://github.com/seeingterra/index-tts-english-api-extended"
+Repository = "https://github.com/seeingterra/index-tts-english-api-extended.git"
 
 [project.scripts]
 # Set the installed binary names and entry points.
@@ -82,32 +81,8 @@ indextts = "indextts.cli:main"
 
 [build-system]
 # How to build the project as a CLI tool or PyPI package.
-# NOTE: Use `uv tool install -e .` to install the package as a CLI tool.
+# NOTE: Use `python -m pip install -e .` to install the package in a
+# virtual environment as a CLI tool.
 requires = ["hatchling >= 1.27.0"]
 build-backend = "hatchling.build"
 
-[tool.uv]
-# Disable build isolation when building DeepSpeed from source.
-no-build-isolation-package = ["deepspeed"]
-
-[tool.uv.sources]
-# Install PyTorch with CUDA support on Linux/Windows (CUDA doesn't exist for Mac).
-# NOTE: We must explicitly request them as `dependencies` above. These improved
-# versions will not be selected if they're only third-party dependencies.
-torch = [
-  { index = "pytorch-cuda", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
-]
-torchaudio = [
-  { index = "pytorch-cuda", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
-]
-torchvision = [
-  { index = "pytorch-cuda", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
-]
-
-[[tool.uv.index]]
-name = "pytorch-cuda"
-# Use PyTorch built for NVIDIA Toolkit version 12.8.
-# Available versions: https://pytorch.org/get-started/locally/
-url = "https://download.pytorch.org/whl/cu128"
-# Only use this index when explicitly requested by `tool.uv.sources`.
-explicit = true
